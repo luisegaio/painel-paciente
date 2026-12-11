@@ -228,6 +228,30 @@ const REGRAS = [
   [/^cenoura crua/i,{cat:F,nome:"Cenoura"}],[/^frutas$/i,{cat:F,nome:"Frutas à sua escolha"}],
   [/^(pêssego|ameixa|abacate|morango|melancia)/i,{cat:F}],
 ];
+/* Embalagens comuns nos mercados de Florianópolis: a lista de compras arredonda para pacotes inteiros.
+   tam = conteúdo de 1 embalagem em g ou ml. Carnes, peixes, frios, hortifrúti e pão francês ficam fora (compra a granel ou por peso). */
+const EMB = [
+  [/^ovo/i,{tam:600,s:"bandeja",p:"bandejas",de:"com 12 ovos"}],
+  [/^leite.*em pó/i,{tam:200,s:"pacote",p:"pacotes",de:"de 200 g"}],
+  [/^leite/i,{tam:1000,s:"caixa",p:"caixas",de:"de 1 L"}],
+  [/^iogurte/i,{tam:170,s:"pote",p:"potes",de:"de 170 g"}],
+  [/^(requeijão|creme de ricota|queijo (tipo )?cottage|queijo quark)/i,{tam:200,s:"pote",p:"potes",de:"de 200 g"}],
+  [/^arroz/i,{tam:1000,s:"pacote",p:"pacotes",de:"de 1 kg"}],
+  [/^feijão/i,{tam:1000,s:"pacote",p:"pacotes",de:"de 1 kg"}],
+  [/^(macarrão|lentilha|grão.de.bico|ervilha|goma de tapioca)/i,{tam:500,s:"pacote",p:"pacotes",de:"de 500 g"}],
+  [/^farelo de aveia/i,{tam:200,s:"pacote",p:"pacotes",de:"de 200 g"}],
+  [/^pão de forma/i,{tam:450,s:"pacote",p:"pacotes",de:"(cerca de 18 fatias)"}],
+  [/^pão de hambúrguer/i,{tam:200,s:"pacote",p:"pacotes",de:"com 4 unidades"}],
+  [/^wrap/i,{tam:270,s:"pacote",p:"pacotes",de:"com 9 unidades"}],
+  [/^açúcar/i,{tam:1000,s:"pacote",p:"pacotes",de:"de 1 kg"}],
+  [/^(amêndoa|castanha)/i,{tam:100,s:"pacote",p:"pacotes",de:"de 100 g"}],
+  [/^semente/i,{tam:200,s:"pacote",p:"pacotes",de:"de 200 g"}],
+  [/^cacau/i,{tam:100,s:"pacote",p:"pacotes",de:"de 100 g"}],
+  [/^whey/i,{tam:900,s:"pote",p:"potes",de:"de 900 g"}],
+  [/^suco/i,{tam:1000,s:"garrafa",p:"garrafas",de:"de 1 L"}],
+  [/^atum/i,{tam:120,s:"lata",p:"latas",de:"(120 g drenado)"}],
+  [/^yopro/i,{tam:250,s:"unidade",p:"unidades",de:"de 250 ml"}],
+];
 const HORTI = /banana|maçã|melão|pera|mamão|uva|manga|laranja|tangerina|kiwi|abacaxi|tomate|alface|cenoura|espinafre|salada|cebola/i;
 const CATS = ["Frutas, verduras e legumes","Carnes, ovos e peixes","Leite e derivados","Grãos, massas e pães","Outros"];
 const DIAS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
@@ -400,7 +424,16 @@ function textoQtd(x) {
   if (x.ml) p.push(x.ml >= 1000 ? fmt(x.ml / 1000) + " L" : Math.round(x.ml) + " ml");
   const u = Object.entries(x.un).map(([k, n]) => `${fmt(n)} ${n > 1 ? (k === "Porção" ? "porções" : k.toLowerCase() + "s") : k.toLowerCase()}`);
   if (u.length && !x.semUn) p.push(u.join(", ")); /* parte veio só em gramas: a contagem ficaria incompleta */
-  return p.join(" · ") || (x.livre ? `à vontade (o suficiente para ${st.periodo === 14 ? "15 dias" : "a semana"})` : "");
+  /* pão francês (padaria) e itens "A OU B": vale a contagem, não o peso */
+  const un = Object.keys(x.un).length && !x.semUn;
+  if (un && (/^pão francês/i.test(x.nome) || /\bOU\b/.test(x.nome))) p.splice(0, p.length - 1);
+  if (/\bOU\b/.test(x.nome) && p.length) p[p.length - 1] += ", à sua escolha";
+  const txt = p.join(" · ") || (x.livre ? `à vontade (o suficiente para ${st.periodo === 14 ? "15 dias" : "a semana"})` : "");
+  /* arredonda para embalagens inteiras; a quantidade do plano fica entre parênteses */
+  const e = (EMB.find(([re]) => re.test(x.nome)) || [])[1], usa = x.g + x.ml;
+  if (!e || !usa) return txt;
+  const n = Math.max(1, Math.ceil(usa / e.tam - 0.05));
+  return `${n} ${n > 1 ? e.p : e.s} ${e.de} (o plano usa ${txt}${n * e.tam >= 2 * usa ? "; sobra para as próximas compras" : ""})`;
 }
 const diasCompra = () => [...Array(st.periodo).keys()];
 function telaCompras() {
