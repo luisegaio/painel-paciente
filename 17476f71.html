@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu plano">
+<meta name="theme-color" content="#0ba18c">
+<title>Meu plano alimentar</title>
+<script>try { if (localStorage.getItem("painel-paciente:tema") === "escuro") document.documentElement.dataset.tema = "escuro"; } catch {}</script>
+<style>
+  /* paleta (verde-água): #0ba18c · claro #34b19f · escuro #368986 */
+  :root{--bg:#f3faf8;--card:#fff;--ink:#16302c;--muted:#5b7470;--line:#d5ece7;--soft:#e6f4f1;
+    --ac:#08806f;--acbg:#e3f4f0;--warnbg:#e8f6f3;--warnline:#8fd3c6;--brand:#0ba18c;--brand2:#368986;
+    --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+  /* fundo escuro verde-petróleo: só quando a pessoa escolhe no botão 🌙 do topo */
+  :root[data-tema=escuro]{--bg:#0f3a36;--card:#154843;--ink:#eaf6f3;--muted:#a9cbc5;
+    --line:#22605a;--soft:#1a524c;--ac:#6fdcc9;--acbg:#1d5c55;--warnbg:#17504a;--warnline:#2f7d73;--brand:#0b7f6f;--brand2:#0f5a55}
+  :root[data-tema=escuro] .btn.pri,:root[data-tema=escuro] .days button.on{color:#0f3a36}
+  header .tema{margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:50%;
+    background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);padding-bottom:calc(76px + var(--safe-b))}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+    padding:calc(10px + var(--safe-t)) 16px 10px}
+  header .wrap{display:flex;align-items:center;gap:12px}
+  header img{width:52px;height:52px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+  header .sub{color:rgba(255,255,255,.82)}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{margin:0;font-size:21px} .sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+  main{max-width:760px;margin:0 auto;padding:4px 16px 24px}
+  h2{font-size:17px;margin:22px 2px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:15px}
+  .alert{background:var(--warnbg);border-color:var(--warnline);font-size:14px}
+  .note{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .when{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  /* escolher */
+  .opt{display:block;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
+  .opt.on{border-color:var(--ac);background:var(--acbg)}
+  .opt input{display:none}
+  .opt b{display:flex;justify-content:space-between;gap:8px}
+  .opt b::after{content:"○";color:var(--muted)} .opt.on b::after{content:"✓";color:var(--ac)}
+  .opt ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+    padding:5px 11px;font:14px/1.2 inherit;cursor:pointer}
+  .chip.on{border-color:var(--ac);background:var(--acbg);color:var(--ac);font-weight:600}
+  .chip.fixo{cursor:default;opacity:.8}
+  /* semana */
+  .days{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+  .days button{flex:1 0 auto;min-width:46px;border:0;background:var(--soft);color:var(--muted);
+    font:600 14px/1 inherit;padding:10px 8px;border-radius:10px;cursor:pointer}
+  .days button.on{background:var(--ac);color:#fff}
+  .meal{padding:10px 0;border-bottom:1px solid var(--line)} .meal:last-child{border-bottom:0}
+  .meal ul{margin:4px 0 0;padding-left:18px} .meal li{margin:2px 0}
+  .meal .q{color:var(--muted);font-size:14px}
+  details{margin-top:6px;font-size:14px} summary{color:var(--ac);cursor:pointer}
+  /* compras */
+  #t-compras .card{border-radius:26px;padding:16px 20px}
+  .buy{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+  .buy:last-child{border-bottom:0}
+  .buy input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:2px 0 0;flex:none;
+    border:1.5px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;display:grid;place-content:center}
+  .buy input:checked{background:var(--ac);border-color:var(--ac)}
+  .buy input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .buy.ok span{text-decoration:line-through;color:var(--muted)}
+  .buy small{display:block;color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+    padding:9px 14px;font:600 14px/1 inherit;cursor:pointer}
+  .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+  /* preparo */
+  ol.steps{margin:0;padding-left:20px} ol.steps li{margin:6px 0}
+  textarea{width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;padding:10px;
+    background:var(--bg);color:var(--ink);font:16px/1.4 inherit}
+  /* abas */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);
+    border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
+  nav button{flex:1;border:0;background:transparent;color:var(--muted);font:600 12px/1.2 inherit;
+    padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button i{font-style:normal;font-size:20px}
+  nav button.on{color:var(--ac)}
+  section{display:none} section.on{display:block}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Meu plano alimentar</h1>
+  <p class="sub" id="sub">Escolha o que você gosta e o painel monta a sua semana.</p></div>
+  <button class="tema" id="tema" aria-label="Trocar entre fundo claro e escuro"></button>
+</div></header>
+
+<main>
+  <div class="days" id="pessoas" hidden></div>
+  <section id="t-escolher" class="on">
+    <div class="card alert" id="aviso">🔒 Este painel fica num <b>link aberto</b>. Ele não tem seu nome nem dados pessoais.
+      Suas escolhas ficam salvas <b>só neste celular</b>.</div>
+    <h2>1. Opções de cada refeição</h2>
+    <p class="note">Toque para marcar as opções que você quer comer. Elas vão se revezar ao longo da semana.</p>
+    <div id="escolherOpcoes"></div>
+    <h2>2. Trocas que você gosta</h2>
+    <p class="note">O alimento original já está incluído. Marque as substituições que você também quer usar.</p>
+    <div id="escolherTrocas"></div>
+    <div id="doisCelulares" hidden>
+      <h2>3. Usam dois celulares?</h2>
+      <div class="card">
+        <p class="note" style="margin-top:0">Os celulares não se conversam sozinhos. Quem terminou de escolher envia; quem cuida das compras recebe.</p>
+        <div class="row"><button class="btn pri" id="enviarEscolhas"></button>
+          <button class="btn" id="abrirReceber">Receber escolhas</button></div>
+        <div id="receber" hidden>
+          <p class="note">Copie a mensagem inteira que chegou e cole aqui:</p>
+          <textarea id="codigo" rows="4" aria-label="Mensagem com as escolhas"></textarea>
+          <div class="row"><button class="btn pri" id="aplicarCodigo">Colocar no painel</button></div>
+        </div>
+        <p class="note" id="recado" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-semana">
+    <div class="days" id="days"></div>
+    <div class="card" id="dia"></div>
+  </section>
+
+  <section id="t-compras">
+    <div class="days" id="periodo"><button data-p="7">Semanal</button><button data-p="14">Quinzenal</button></div>
+    <h2 id="comprasTit">Lista de compras</h2>
+    <p class="note" id="comprasNota"></p>
+    <div class="row"><button class="btn pri" id="compartilhar">Enviar lista</button>
+      <button class="btn" id="limpar">Desmarcar tudo</button></div>
+    <div id="compras"></div>
+  </section>
+
+  <section id="t-preparo">
+    <h2>Roteiro de preparo</h2>
+    <p class="note">Comida pronta dura de 3 a 4 dias na geladeira. Por isso o preparo é feito em duas vezes.</p>
+    <div id="preparo"></div>
+  </section>
+  <div class="card" id="copiar" hidden>
+    <p class="note" style="margin-top:0">Não deu para enviar direto. Copie o texto abaixo e cole na conversa:</p>
+    <textarea id="copiarTexto" rows="6" readonly aria-label="Texto para copiar"></textarea>
+  </div>
+</main>
+
+<nav id="nav">
+  <button data-t="escolher" class="on"><i>☑️</i>Escolher</button>
+  <button data-t="semana"><i>📅</i>Semana</button>
+  <button data-t="compras"><i>🛒</i>Compras</button>
+  <button data-t="preparo"><i>🍳</i>Preparo</button>
+</nav>
+
+<!-- PLANO: gerado a partir do PDF do WebDiet. A skill troca só este bloco. -->
+<script id="plano" type="application/json">{"id": "casal-01", "particular": true, "pessoas": [{"rotulo": "Ana", "refeicoes": [{"hora": "06:30", "nome": "Pré treino", "opcoes": [{"titulo": "Fruta", "itens": [{"a": "Banana", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": [{"a": "Melão", "q": "3 Fatia(s) pequena(s) (210g)", "g": 210.0, "u": [3.0, "Fatia"]}, {"a": "Maçã", "q": "1 Unidade(s) pequena(s) (80g)", "g": 80.0, "u": [1.0, "Unidade"]}, {"a": "Pera", "q": "1 Unidade(s) média(s) (110g)", "g": 110.0, "u": [1.0, "Unidade"]}, {"a": "Mamão formosa", "q": "3 Colher(es) de sopa cheia(s) (picado) (120g)", "g": 120.0, "u": null}, {"a": "Uva Itália", "q": "12 Unidade(s) média(s) (96g)", "g": 96.0, "u": [12.0, "Unidade"]}, {"a": "Manga palmer", "q": "0.5 Unidade(s) média(s) (70g)", "g": 70.0, "u": [0.5, "Unidade"]}, {"a": "Goiaba vermelha", "q": "1 Unidade(s) pequena(s) (105g)", "g": 105.0, "u": [1.0, "Unidade"]}, {"a": "Pêssego", "q": "2 Unidade(s) média(s) (120g)", "g": 120.0, "u": [2.0, "Unidade"]}, {"a": "Laranja Pera", "q": "1 Unidade(s) média(s) (180g)", "g": 180.0, "u": [1.0, "Unidade"]}, {"a": "Tangerina", "q": "1 Unidade(s) média(s) (135g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Ameixa", "q": "2 Unidade(s) grande(s) (104g)", "g": 104.0, "u": [2.0, "Unidade"]}, {"a": "Kiwi", "q": "1 Unidade(s) média(s) (90g)", "g": 90.0, "u": [1.0, "Unidade"]}, {"a": "Abacaxi", "q": "2 Fatia(s) pequena(s) (100g)", "g": 100.0, "u": [2.0, "Fatia"]}]}, {"a": "Leite de vaca desnatado em pó", "q": "1 Colher(es) de sobremesa cheia(s) (7g)", "g": 7.0, "u": null, "subs": []}], "obs": ["- Nos dias que não treinar, incluir essa fruta junto com o café da manhã ou após a janta, caso prefira."]}]}, {"hora": "08:30", "nome": "Café da manhã", "opcoes": [{"titulo": "Pão com frango", "itens": [{"a": "Wrap Tá Pronto 100% Nutrição (Wickbold)", "q": "1 Unidade(s) (30g)", "g": 30.0, "u": [1.0, "Unidade"], "subs": [{"a": "Pão de forma integral", "q": "1 Fatia(s) (25g)", "g": 25.0, "u": [1.0, "Fatia"]}, {"a": "Pão francês (Pão de sal, pão carequinha)", "q": "0.5 Unidade(s) (25g)", "g": 25.0, "u": [0.5, "Unidade"]}]}, {"a": "Peito de frango sem pele cozido", "q": "2.5 Colher(es) de sopa cheia(s) (desfiado) (50g)", "g": 50.0, "u": null, "subs": []}, {"a": "Queijo muçarela/mussarela", "q": "0.5 Fatia(s) média(s) (10g)", "g": 10.0, "u": [0.5, "Fatia"], "subs": []}, {"a": "Castanha do Brasil (castanha do Pará, castanha da Amazônia)", "q": "2 Unidade(s) (8g)", "g": 8.0, "u": [2.0, "Unidade"], "subs": [{"a": "Castanha de caju", "q": "3 Unidade(s) (7.5g)", "g": 7.5, "u": [3.0, "Unidade"]}, {"a": "Amêndoa", "q": "8 Unidade(s) (8g)", "g": 8.0, "u": [8.0, "Unidade"]}]}], "obs": []}, {"titulo": "Pão com ovo", "itens": [{"a": "Wrap Tá Pronto 100% Nutrição (Wickbold)", "q": "1 Unidade(s) (30g)", "g": 30.0, "u": [1.0, "Unidade"], "subs": [{"a": "Pão de forma integral", "q": "1 Fatia(s) (25g)", "g": 25.0, "u": [1.0, "Fatia"]}, {"a": "Pão francês (Pão de sal, pão carequinha)", "q": "0.5 Unidade(s) (25g)", "g": 25.0, "u": [0.5, "Unidade"]}]}, {"a": "Ovo de galinha branco cru", "q": "2 Unidade(s) média(s) (100g)", "g": 100.0, "u": [2.0, "Unidade"], "subs": []}, {"a": "Queijo muçarela/mussarela", "q": "0.5 Fatia(s) média(s) (10g)", "g": 10.0, "u": [0.5, "Fatia"], "subs": [{"a": "Abacate", "q": "1 Colher(es) de sopa cheia(s) (45g)", "g": 45.0, "u": null}]}, {"a": "Castanha do Brasil (castanha do Pará, castanha da Amazônia)", "q": "1 Unidade(s) (4g)", "g": 4.0, "u": [1.0, "Unidade"], "subs": [{"a": "Abacate", "q": "1 Colher(es) de sopa cheia(s) (45g)", "g": 45.0, "u": null}]}], "obs": []}, {"titulo": "Vitamina", "itens": [{"a": "Leite UHT Semidesnatado", "q": "1 Copo(s) (200ml)", "g": 200.0, "u": null, "subs": [{"a": "Iogurte natural desnatado", "q": "170 mililitro(s) (170ml)", "g": 170.0, "u": null}]}, {"a": "100% Whey Protein Concentrado (Growth)", "q": "1/2 Sachê (15g)", "g": 15.0, "u": null, "subs": []}, {"a": "Banana nanica", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": [{"a": "Melão", "q": "3 Fatia(s) pequena(s) (210g)", "g": 210.0, "u": [3.0, "Fatia"]}, {"a": "Maçã", "q": "1 Unidade(s) pequena(s) (80g)", "g": 80.0, "u": [1.0, "Unidade"]}, {"a": "Pera", "q": "1 Unidade(s) média(s) (110g)", "g": 110.0, "u": [1.0, "Unidade"]}, {"a": "Mamão formosa", "q": "3 Colher(es) de sopa cheia(s) (picado) (120g)", "g": 120.0, "u": null}, {"a": "Uva Itália", "q": "12 Unidade(s) média(s) (96g)", "g": 96.0, "u": [12.0, "Unidade"]}, {"a": "Manga palmer", "q": "0.5 Unidade(s) média(s) (70g)", "g": 70.0, "u": [0.5, "Unidade"]}, {"a": "Goiaba vermelha", "q": "1 Unidade(s) pequena(s) (105g)", "g": 105.0, "u": [1.0, "Unidade"]}, {"a": "Pêssego", "q": "2 Unidade(s) média(s) (120g)", "g": 120.0, "u": [2.0, "Unidade"]}, {"a": "Laranja Pera", "q": "1 Unidade(s) média(s) (180g)", "g": 180.0, "u": [1.0, "Unidade"]}, {"a": "Tangerina", "q": "1 Unidade(s) média(s) (135g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Ameixa", "q": "2 Unidade(s) grande(s) (104g)", "g": 104.0, "u": [2.0, "Unidade"]}, {"a": "Kiwi", "q": "1 Unidade(s) média(s) (90g)", "g": 90.0, "u": [1.0, "Unidade"]}, {"a": "Abacaxi", "q": "2 Fatia(s) pequena(s) (100g)", "g": 100.0, "u": [2.0, "Fatia"]}]}, {"a": "Farelo de aveia", "q": "1 Colher(es) de sopa (10g)", "g": 10.0, "u": null, "subs": []}, {"a": "Semente de chia", "q": "1 Colher(es) de chá cheia(s) (6g)", "g": 6.0, "u": null, "subs": [{"a": "Castanha do Brasil (castanha do Pará, castanha da Amazônia)", "q": "1 Unidade(s) (4g)", "g": 4.0, "u": [1.0, "Unidade"]}]}], "obs": []}]}, {"hora": "12:30", "nome": "Almoço", "opcoes": [{"titulo": "Almoço", "itens": [{"a": "Salada crua", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Salada de legumes cozidos/assados", "q": "150g - no mínimo", "g": 150.0, "u": null, "subs": []}, {"a": "Semente de abóbora/gergelim/chia", "q": "1 Colher de sobremesa (5g)", "g": 5.0, "u": null, "subs": []}, {"a": "Arroz branco cozido", "q": "3 Colher(es) de sopa cheia(s) (75g)", "g": 75.0, "u": null, "subs": [{"a": "Arroz integral cozido", "q": "4.5 Colher sopa cheia (90g)", "g": 90.0, "u": null}, {"a": "Macarrão cozido (branco ou integral)", "q": "3 Colher(es) de sopa cheia(s) (75g)", "g": 75.0, "u": null}, {"a": "Abóbora cabotian cozida", "q": "5 Colher(es) de sopa cheia(s) (180g)", "g": 180.0, "u": null}, {"a": "Batata inglesa cozida", "q": "6 Colher(es) sopa cheia(s) (180g)", "g": 180.0, "u": null}, {"a": "Batata inglesa assada", "q": "3 Colher(es) de sopa cheia(s) (90g)", "g": 90.0, "u": null}, {"a": "Batata doce cozida", "q": "1.5 Fatia(s) média(s) (105g)", "g": 105.0, "u": [1.5, "Fatia"]}, {"a": "Mandioca cozida", "q": "2.6 Colher(es) de sopa cheia(s) (picada) (70g)", "g": 70.0, "u": null}]}, {"a": "Feijão preto cozido", "q": "1 Concha(s) rasa(s) (80g)", "g": 80.0, "u": null, "subs": [{"a": "Ervilha cozida", "q": "1.5 Colher(es) de servir cheia(s) (60g)", "g": 60.0, "u": null}, {"a": "Lentilha cozida", "q": "1.5 Colher(es) de servir cheia(s) (55g)", "g": 55.0, "u": null}, {"a": "Grão de bico cozido", "q": "2 Colher(es) de sopa cheia(s) (50g)", "g": 50.0, "u": null}]}, {"a": "Carne (alcatra, contrafilé, coxão mole, filé mignon, lagarto, patinho) cozida/grelhada/assada", "q": "1 Bife(s) pequeno(s) (90g)", "g": 90.0, "u": null, "subs": [{"a": "Peito de frango sem pele grelhado", "q": "1 Filé(s) médio(s) (100g)", "g": 100.0, "u": null}, {"a": "Sobrecoxa de frango sem pele assada", "q": "1.2 Unidade(s) média(s) (72g)", "g": 72.0, "u": [1.2, "Unidade"]}, {"a": "Carne moída refogada", "q": "6 Colher(es) de sopa rasa(s) (90g)", "g": 90.0, "u": null}, {"a": "Pescada assada/grelhada", "q": "1 Filé(s) médio(s) (120g)", "g": 120.0, "u": null}, {"a": "Tilápia cozida", "q": "3 Filé(s) médio(s) (165g)", "g": 165.0, "u": null}, {"a": "Filé mignon suíno assado/grelhado", "q": "100 grama(s) (100g)", "g": 100.0, "u": null}]}, {"a": "Chocolate OU Doce até 80kcal OU Fruta", "q": "15 grama(s) (15g)", "g": 15.0, "u": null, "subs": [{"a": "Doce de leite cremoso", "q": "1 Colher sobremesa cheia (25g)", "g": 25.0, "u": null}]}], "obs": ["Observações:", "- Nessa refeição os legumes (cenoura, brócolis, couve-flor, abobrinha, berinjela...) presentes são um mínimo necessário, mas pode comer mais. A salada crua (alface, rúcula, agrião, tomate, pepino, repolho...) é à vontade.", "- Vamos combinar que pelo menos 1/2 do prato deve ser preenchido por legumes (exceto batatas) e salada crua.", "- Quando não consumir feijão, você deve aumentar em 50% a quantidade de carboidrato (arroz, macarrão...)", "- Coma o chocolate quando der vontade, ele não precisa ser obrigatoriamente após o almoço, você pode incluir em junto com outra refeição do seu dia."]}]}, {"hora": "16:00", "nome": "Lanche da tarde", "opcoes": [{"titulo": "Sanduíche natural", "itens": [{"a": "Pão de forma integral", "q": "2 Fatia(s) (50g)", "g": 50.0, "u": [2.0, "Fatia"], "subs": [{"a": "Pão francês (Pão de sal, pão carequinha)", "q": "1 Unidade(s) (50g)", "g": 50.0, "u": [1.0, "Unidade"]}, {"a": "Pão sírio/ Rap10 integral", "q": "1 Unidade(s) (60g)", "g": 60.0, "u": [1.0, "Unidade"]}]}, {"a": "Requeijão Cremoso Light", "q": "1 Colher(es) de sobremesa (23g)", "g": 23.0, "u": null, "subs": [{"a": "Creme de ricota light", "q": "1.5 Colher(es) de sopa (30g)", "g": 30.0, "u": null}, {"a": "Queijo tipo cottage", "q": "1.5 Colher de sopa (35g)", "g": 35.0, "u": null}, {"a": "Queijo muçarela", "q": "15 grama(s) (15g)", "g": 15.0, "u": null}]}, {"a": "Peito de frango sem pele cozido", "q": "2 Colher(es) de sopa cheia(s) (desfiado) (40g)", "g": 40.0, "u": null, "subs": [{"a": "Atum sólido ao natural", "q": "3 Colher(es) de sopa cheia(s) (60g)", "g": 60.0, "u": null}, {"a": "Carne magra moída/desfiada", "q": "3 Colher(es) de sopa rasa(s) (30g)", "g": 30.0, "u": null}]}, {"a": "Alface", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Tomate", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Cenoura crua", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Banana", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": [{"a": "Melão", "q": "3 Fatia(s) pequena(s) (210g)", "g": 210.0, "u": [3.0, "Fatia"]}, {"a": "Maçã", "q": "1 Unidade(s) pequena(s) (80g)", "g": 80.0, "u": [1.0, "Unidade"]}, {"a": "Pera", "q": "1 Unidade(s) média(s) (110g)", "g": 110.0, "u": [1.0, "Unidade"]}, {"a": "Mamão formosa", "q": "3 Colher(es) de sopa cheia(s) (picado) (120g)", "g": 120.0, "u": null}, {"a": "Uva Itália", "q": "12 Unidade(s) média(s) (96g)", "g": 96.0, "u": [12.0, "Unidade"]}, {"a": "Manga palmer", "q": "0.5 Unidade(s) média(s) (70g)", "g": 70.0, "u": [0.5, "Unidade"]}, {"a": "Goiaba vermelha", "q": "1 Unidade(s) pequena(s) (105g)", "g": 105.0, "u": [1.0, "Unidade"]}, {"a": "Pêssego", "q": "2 Unidade(s) média(s) (120g)", "g": 120.0, "u": [2.0, "Unidade"]}, {"a": "Laranja Pera", "q": "1 Unidade(s) média(s) (180g)", "g": 180.0, "u": [1.0, "Unidade"]}, {"a": "Tangerina", "q": "1 Unidade(s) média(s) (135g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Ameixa", "q": "2 Unidade(s) grande(s) (104g)", "g": 104.0, "u": [2.0, "Unidade"]}, {"a": "Kiwi", "q": "1 Unidade(s) média(s) (90g)", "g": 90.0, "u": [1.0, "Unidade"]}, {"a": "Abacaxi", "q": "2 Fatia(s) pequena(s) (100g)", "g": 100.0, "u": [2.0, "Fatia"]}]}], "obs": []}, {"titulo": "Pão com ovo/queijo + Fruta", "itens": [{"a": "Wrap Tá Pronto Fibras (Wickbold)", "q": "1 Unidade(s) (30g)", "g": 30.0, "u": [1.0, "Unidade"], "subs": [{"a": "Pão de forma integral", "q": "1 Fatia(s) (25g)", "g": 25.0, "u": [1.0, "Fatia"]}]}, {"a": "Ovo de galinha cozido", "q": "1 Unidade(s) média(s) (50g)", "g": 50.0, "u": [1.0, "Unidade"], "subs": [{"a": "Queijo muçarela", "q": "1 Fatia(s) média(s) (20g)", "g": 20.0, "u": [1.0, "Fatia"]}]}, {"a": "Queijo muçarela/mussarela", "q": "0.5 Fatia(s) média(s) (10g)", "g": 10.0, "u": [0.5, "Fatia"], "subs": [{"a": "Requeijão light", "q": "1 Colher de chá (15g)", "g": 15.0, "u": null}]}, {"a": "Banana nanica", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": []}, {"a": "Leite de vaca desnatado em pó", "q": "2 Colher(es) de sopa cheia(s) (20g)", "g": 20.0, "u": null, "subs": []}], "obs": []}, {"titulo": "Panqueca/bolo de banana", "itens": [{"a": "Banana nanica", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": []}, {"a": "Ovo de galinha cozido", "q": "1 Unidade(s) média(s) (50g)", "g": 50.0, "u": [1.0, "Unidade"], "subs": []}, {"a": "Semente de chia", "q": "1 Colher(es) de chá cheia(s) (6g)", "g": 6.0, "u": null, "subs": []}, {"a": "Farelo de aveia", "q": "2 Colher(es) de sopa (20g)", "g": 20.0, "u": null, "subs": []}, {"a": "Cacau em pó", "q": "1 Colher(es) chá cheia(s) (4g)", "g": 4.0, "u": null, "subs": []}, {"a": "Whey Protein Concentrado (Growth)", "q": "1 Colher de sopa (10g)", "g": 10.0, "u": null, "subs": []}, {"a": "Leite de vaca desnatado em pó", "q": "1 Colher(es) de sopa rasa(s) (8g)", "g": 8.0, "u": null, "subs": []}], "obs": ["RECEITA DO BOLO OU PANQUECA:", "- Em um recipiente amasse a banana, adicione o ovo e misture.", "- Adicione o farelo de aveia, canela e o cacau em pó e misture.", "- Despeje a mistura em uma caneca grande. Por fim adicione o fermento químico (1 colher de chá) e mexa delicadamente.", "- Leve ao microondas por cerca de 2 minutos OU coloque a massa em uma frigideira untada e doure os dois lados.", "- Coloque o whey + leite em pó em um recipiente e misture com 3 colheres de água, até que forme um creme.", "- Sirva o bolinho e adicione a caldinha de whey por cima."]}, {"titulo": "Iogurte proteico", "itens": [{"a": "Iogurte natural desnatado", "q": "1 Unidade(s) (160g)", "g": 160.0, "u": [1.0, "Unidade"], "subs": []}, {"a": "Whey protein concentrado", "q": "2 Colher(es) de sopa (20g)", "g": 20.0, "u": null, "subs": []}, {"a": "Banana", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": [{"a": "Melão", "q": "3 Fatia(s) pequena(s) (210g)", "g": 210.0, "u": [3.0, "Fatia"]}, {"a": "Maçã", "q": "1 Unidade(s) pequena(s) (80g)", "g": 80.0, "u": [1.0, "Unidade"]}, {"a": "Pera", "q": "1 Unidade(s) média(s) (110g)", "g": 110.0, "u": [1.0, "Unidade"]}, {"a": "Mamão formosa", "q": "3 Colher(es) de sopa cheia(s) (picado) (120g)", "g": 120.0, "u": null}, {"a": "Uva Itália", "q": "12 Unidade(s) média(s) (96g)", "g": 96.0, "u": [12.0, "Unidade"]}, {"a": "Manga palmer", "q": "0.5 Unidade(s) média(s) (70g)", "g": 70.0, "u": [0.5, "Unidade"]}, {"a": "Goiaba vermelha", "q": "1 Unidade(s) pequena(s) (105g)", "g": 105.0, "u": [1.0, "Unidade"]}, {"a": "Pêssego", "q": "2 Unidade(s) média(s) (120g)", "g": 120.0, "u": [2.0, "Unidade"]}, {"a": "Laranja Pera", "q": "1 Unidade(s) média(s) (180g)", "g": 180.0, "u": [1.0, "Unidade"]}, {"a": "Tangerina", "q": "1 Unidade(s) média(s) (135g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Ameixa", "q": "2 Unidade(s) grande(s) (104g)", "g": 104.0, "u": [2.0, "Unidade"]}, {"a": "Kiwi", "q": "1 Unidade(s) média(s) (90g)", "g": 90.0, "u": [1.0, "Unidade"]}, {"a": "Abacaxi", "q": "2 Fatia(s) pequena(s) (100g)", "g": 100.0, "u": [2.0, "Fatia"]}]}, {"a": "Farelo de aveia", "q": "1.5 Colher(es) de sopa (15g)", "g": 15.0, "u": null, "subs": [{"a": "Castanha de caju", "q": "3 Unidade(s) (7.5g)", "g": 7.5, "u": [3.0, "Unidade"]}, {"a": "Castanha do Brasil (castanha do Pará, castanha da Amazônia)", "q": "1 Unidade(s) (4g)", "g": 4.0, "u": [1.0, "Unidade"]}, {"a": "Amêndoa", "q": "6 Unidade(s) (6g)", "g": 6.0, "u": [6.0, "Unidade"]}]}, {"a": "Semente de chia", "q": "1 Colher(es) de chá cheia(s) (6g)", "g": 6.0, "u": null, "subs": []}], "obs": []}, {"titulo": "Para os dias corridos", "itens": [{"a": "Whey Protein Concentrado (Growth)", "q": "1.5 Dosador(es) (20g)", "g": 20.0, "u": null, "subs": []}, {"a": "Leite UHT semidesnatado", "q": "1 Copo(s) (200ml)", "g": 200.0, "u": null, "subs": []}, {"a": "Banana nanica", "q": "1 Unidade(s) média(s) (65g)", "g": 65.0, "u": [1.0, "Unidade"], "subs": [{"a": "Melão", "q": "3 Fatia(s) pequena(s) (210g)", "g": 210.0, "u": [3.0, "Fatia"]}, {"a": "Maçã", "q": "1 Unidade(s) pequena(s) (80g)", "g": 80.0, "u": [1.0, "Unidade"]}, {"a": "Pera", "q": "1 Unidade(s) média(s) (110g)", "g": 110.0, "u": [1.0, "Unidade"]}, {"a": "Mamão formosa", "q": "3 Colher(es) de sopa cheia(s) (picado) (120g)", "g": 120.0, "u": null}, {"a": "Uva Itália", "q": "12 Unidade(s) média(s) (96g)", "g": 96.0, "u": [12.0, "Unidade"]}, {"a": "Manga palmer", "q": "0.5 Unidade(s) média(s) (70g)", "g": 70.0, "u": [0.5, "Unidade"]}, {"a": "Goiaba vermelha", "q": "1 Unidade(s) pequena(s) (105g)", "g": 105.0, "u": [1.0, "Unidade"]}, {"a": "Pêssego", "q": "2 Unidade(s) média(s) (120g)", "g": 120.0, "u": [2.0, "Unidade"]}, {"a": "Laranja Pera", "q": "1 Unidade(s) média(s) (180g)", "g": 180.0, "u": [1.0, "Unidade"]}, {"a": "Tangerina", "q": "1 Unidade(s) média(s) (135g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Ameixa", "q": "2 Unidade(s) grande(s) (104g)", "g": 104.0, "u": [2.0, "Unidade"]}, {"a": "Kiwi", "q": "1 Unidade(s) média(s) (90g)", "g": 90.0, "u": [1.0, "Unidade"]}, {"a": "Abacaxi", "q": "2 Fatia(s) pequena(s) (100g)", "g": 100.0, "u": [2.0, "Fatia"]}]}, {"a": "Farelo de aveia", "q": "1.5 Colher(es) de sopa (15g)", "g": 15.0, "u": null, "subs": []}], "obs": ["Observação:", "- Você pode substituir o Whey + Leite por: Shake de proteína (25g) - Yopro - 1 Unidade (250ml) - ou - Iogurte proteico (21g proteína) - Natural Whey Verde Campo - 1 Unidade (250ml) - ou - Barra de proteína (Bold ou DUX) - 1 Unidade (60g)"]}]}, {"hora": "20:00", "nome": "Jantar", "opcoes": [{"titulo": "Comida", "itens": [{"a": "Salada crua", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Legumes cozidos", "q": "150g - no mínimo", "g": 150.0, "u": null, "subs": []}, {"a": "Arroz branco cozido", "q": "3 Colher(es) de sopa cheia(s) (75g)", "g": 75.0, "u": null, "subs": [{"a": "Arroz integral cozido", "q": "4.5 Colher sopa cheia (90g)", "g": 90.0, "u": null}, {"a": "Macarrão cozido (branco ou integral)", "q": "3 Colher(es) de sopa cheia(s) (75g)", "g": 75.0, "u": null}, {"a": "Batata inglesa cozida", "q": "6 Colher(es) sopa cheia(s) (180g)", "g": 180.0, "u": null}, {"a": "Batata inglesa assada", "q": "4 Colher(es) sopa cheia(s) (110g)", "g": 110.0, "u": null}, {"a": "Batata doce cozida", "q": "1.5 Fatia(s) média(s) (105g)", "g": 105.0, "u": [1.5, "Fatia"]}, {"a": "Mandioca cozida", "q": "2 Colher(es) de sopa cheia(s) (picada) (70g)", "g": 70.0, "u": null}, {"a": "Abóbora cabotian cozida", "q": "5 Colher sopa cheia (190g)", "g": 190.0, "u": null}]}, {"a": "Peito de frango sem pele grelhado", "q": "1 Filé(s) médio(s) (100g)", "g": 100.0, "u": null, "subs": [{"a": "Sobrecoxa de frango sem pele assada", "q": "1 Unidade(s) média(s) (60g)", "g": 60.0, "u": [1.0, "Unidade"]}, {"a": "Carne (alcatra, contrafilé, coxão mole, filé mignon, lagarto, patinho) cozida/grelhada/assada com sal", "q": "1 Bife(s) pequeno(s) (90g)", "g": 90.0, "u": null}, {"a": "Carne moída refogada", "q": "3.5 Colher(es) de sopa cheia(s) (87.5g)", "g": 87.5, "u": null}, {"a": "Pescada assada/grelhada", "q": "1 Filé(s) médio(s) (120g)", "g": 120.0, "u": null}, {"a": "Tilápia cozida", "q": "3 Filé(s) médio(s) (150g)", "g": 150.0, "u": null}]}], "obs": []}, {"titulo": "Sanduíche/Wrap", "itens": [{"a": "Pão francês (Pão de sal, pão carequinha)", "q": "1 Unidade(s) (50g)", "g": 50.0, "u": [1.0, "Unidade"], "subs": [{"a": "Pão de forma integral", "q": "2 Fatia(s) (50g)", "g": 50.0, "u": [2.0, "Fatia"]}, {"a": "Wrap Tá Pronto 100% Nutrição (Wickbold)", "q": "2 Unidade(s) (60g)", "g": 60.0, "u": [2.0, "Unidade"]}]}, {"a": "Requeijão Cremoso Light", "q": "1 Colher(es) de sopa cheia(s) (30g)", "g": 30.0, "u": null, "subs": [{"a": "Creme de ricota light", "q": "1.5 Colher(es) de sopa (40g)", "g": 40.0, "u": null}, {"a": "Queijo tipo cottage", "q": "1.5 Colher de sopa (40g)", "g": 40.0, "u": null}, {"a": "Queijo muçarela", "q": "1 Fatia(s) média(s) (20g)", "g": 20.0, "u": [1.0, "Fatia"]}]}, {"a": "Peito de frango cozido/grelhado", "q": "4.5 Colher(es) de sopa cheia(s) (desfiado) (80g)", "g": 80.0, "u": null, "subs": [{"a": "Atum sólido ao natural", "q": "5 Colher(es) de sopa cheia(s) (100g)", "g": 100.0, "u": null}, {"a": "Carne moída magra", "q": "3 Colheres de sopa cheia (70g)", "g": 70.0, "u": null}]}, {"a": "Alface", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Tomate", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Cenoura crua", "q": "À vontade", "g": null, "u": null, "subs": []}], "obs": []}, {"titulo": "Hambúrguer saudável", "itens": [{"a": "Pão de hambúrguer original (Wickbold)", "q": "1 Unidade(s) (50g)", "g": 50.0, "u": [1.0, "Unidade"], "subs": [{"a": "Pão francês (Pão de trigo, pão carequinha)", "q": "1 Unidade(s) (50g)", "g": 50.0, "u": [1.0, "Unidade"]}, {"a": "Batata inglesa assada", "q": "4 Colher(es) servir rasa(s) (160g)", "g": 160.0, "u": null}]}, {"a": "Carne magra (alcatra, contrafilé, coxão mole, filé mignon, lagarto, patinho)", "q": "70 grama(s) (70g) OU 100g Cru", "g": 70.0, "u": null, "subs": [{"a": "Peito de frango sem pele cozido", "q": "5 Colher(es) de sobremesa cheia(s) (desfiado) (90g)", "g": 90.0, "u": null}, {"a": "Atum sólido ao natural", "q": "5 Colher(es) de sopa cheia(s) (100g)", "g": 100.0, "u": null}]}, {"a": "Queijo muçarela", "q": "1 Fatia(s) média(s) (20g)", "g": 20.0, "u": [1.0, "Fatia"], "subs": []}, {"a": "Alface", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Tomate", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Cebola branca", "q": "À vontade", "g": null, "u": null, "subs": []}], "obs": []}]}]}, {"rotulo": "Levi", "refeicoes": [{"hora": "05:30", "nome": "Pré-treino", "opcoes": [{"titulo": "Fruta", "itens": [{"a": "Frutas", "q": "1 porção", "g": null, "u": [1.0, "Porção"], "subs": [{"a": "Abacate", "q": "1,5 colher de sopa cheia (67,5 g)", "g": 67.5, "u": null}, {"a": "Abacaxi", "q": "2 fatias médias (150 g)", "g": 150.0, "u": [2.0, "Fatia"]}, {"a": "Banana", "q": "2 unidades pequenas (60 g)", "g": 60.0, "u": [2.0, "Unidade"]}, {"a": "Goiaba com casca", "q": "1 unidade média (170 g)", "g": 170.0, "u": [1.0, "Unidade"]}, {"a": "Laranja", "q": "1 unidade média (140 g)", "g": 140.0, "u": [1.0, "Unidade"]}, {"a": "Maçã", "q": "1 unidade média (150 g)", "g": 150.0, "u": [1.0, "Unidade"]}, {"a": "Mamão", "q": "0,5 unidade pequena (135 g)", "g": 135.0, "u": [0.5, "Unidade"]}, {"a": "Manga", "q": "0,5 unidade média (100 g)", "g": 100.0, "u": [0.5, "Unidade"]}, {"a": "Melancia", "q": "2 fatias pequenas (200 g)", "g": 200.0, "u": [2.0, "Fatia"]}, {"a": "Melão", "q": "2 fatias grandes (230 g)", "g": 230.0, "u": [2.0, "Fatia"]}, {"a": "Mexerica", "q": "1 unidade média (135 g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Morango", "q": "12 unidades grandes (240 g)", "g": 240.0, "u": [12.0, "Unidade"]}, {"a": "Pêra", "q": "1 unidade média (130 g)", "g": 130.0, "u": [1.0, "Unidade"]}, {"a": "Salada de frutas", "q": "4 colheres de sopa cheias (152 g)", "g": 152.0, "u": null}, {"a": "Uva", "q": "15 unidades médias (120 g)", "g": 120.0, "u": [15.0, "Unidade"]}], "grupo": true}], "obs": ["Obs.: Quando não treinar, não é necessário fazer essa refeição."]}]}, {"hora": "07:00", "nome": "Café da manhã", "opcoes": [{"titulo": "Pão + Fruta", "itens": [{"a": "Leite de vaca, semidesnatado", "q": "160 mililitros", "g": 160.0, "u": null, "subs": [{"a": "Requeijão light", "q": "1 colher de sopa cheia (30 g)", "g": 30.0, "u": null}, {"a": "Queijo minas frescal", "q": "20 gramas", "g": 20.0, "u": null}]}, {"a": "Açúcar refinado (para o café)", "q": "25 gramas", "g": 25.0, "u": null, "subs": []}, {"a": "Pão francês", "q": "1 unidade média (50 g)", "g": 50.0, "u": [1.0, "Unidade"], "subs": [{"a": "Wrap Multigrãos", "q": "2 Unidade (60 g)", "g": 60.0, "u": [2.0, "Unidade"]}, {"a": "Pão de forma integral", "q": "2 fatias médias (50 g)", "g": 50.0, "u": [2.0, "Fatia"]}, {"a": "Goma de tapioca", "q": "3 colheres de sopa cheias (60 g)", "g": 60.0, "u": null}]}, {"a": "Frutas", "q": "1 porção", "g": null, "u": [1.0, "Porção"], "subs": [{"a": "Abacate", "q": "1,5 colher de sopa cheia (67,5 g)", "g": 67.5, "u": null}, {"a": "Abacaxi", "q": "2 fatias médias (150 g)", "g": 150.0, "u": [2.0, "Fatia"]}, {"a": "Banana", "q": "2 unidades pequenas (60 g)", "g": 60.0, "u": [2.0, "Unidade"]}, {"a": "Goiaba com casca", "q": "1 unidade média (170 g)", "g": 170.0, "u": [1.0, "Unidade"]}, {"a": "Laranja", "q": "1 unidade média (140 g)", "g": 140.0, "u": [1.0, "Unidade"]}, {"a": "Maçã", "q": "1 unidade média (150 g)", "g": 150.0, "u": [1.0, "Unidade"]}, {"a": "Mamão", "q": "0,5 unidade pequena (135 g)", "g": 135.0, "u": [0.5, "Unidade"]}, {"a": "Manga", "q": "0,5 unidade média (100 g)", "g": 100.0, "u": [0.5, "Unidade"]}, {"a": "Melancia", "q": "2 fatias pequenas (200 g)", "g": 200.0, "u": [2.0, "Fatia"]}, {"a": "Melão", "q": "2 fatias grandes (230 g)", "g": 230.0, "u": [2.0, "Fatia"]}, {"a": "Mexerica", "q": "1 unidade média (135 g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Morango", "q": "12 unidades grandes (240 g)", "g": 240.0, "u": [12.0, "Unidade"]}, {"a": "Pêra", "q": "1 unidade média (130 g)", "g": 130.0, "u": [1.0, "Unidade"]}, {"a": "Salada de frutas", "q": "4 colheres de sopa cheias (152 g)", "g": 152.0, "u": null}, {"a": "Uva", "q": "15 unidades médias (120 g)", "g": 120.0, "u": [15.0, "Unidade"]}], "grupo": true}], "obs": ["Obs.: Caso preferir, dividir o leite em 80ml pela manhã e 80ml para o café após o almoço"]}]}, {"hora": "09:30", "nome": "Lanche da manhã", "opcoes": [{"titulo": "Shake Proteico", "itens": [{"a": "YoPro de chocolate (15g ptn)", "q": "1 unidade (250 ml)", "g": 250.0, "u": [1.0, "Unidade"], "subs": []}], "obs": ["Observações:", "Aos finais de semana, juntar essa refeição com o café da manhã ou lanche da tarde.", "Você pode substituir o YOPRO por: 20g de Whey Protein Concentrado + 200ml de Leite Semidesnatado"]}]}, {"hora": "12:30", "nome": "Almoço", "opcoes": [{"titulo": "Almoço", "itens": [{"a": "Salada crua (vinagre e sal)", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Salada de legumes cozidos", "q": "120g no mínimo", "g": 120.0, "u": null, "subs": []}, {"a": "Arroz branco cozido", "q": "2 colheres de servir cheias (90 g)", "g": 90.0, "u": null, "subs": [{"a": "Macarrão cozido, drenado, sem óleo, com sal", "q": "1 pedaço médio (90 g)", "g": 90.0, "u": null}, {"a": "Batata inglesa cozida", "q": "8 colheres de sopa cheias (240 g)", "g": 240.0, "u": null}, {"a": "Batata inglesa sem casca, assada, sem óleo, com sal", "q": "2 colheres de servir cheias (120 g)", "g": 120.0, "u": null}, {"a": "Batata doce cozida", "q": "4 colheres de sopa cheias (170 g)", "g": 170.0, "u": null}, {"a": "Mandioca sem casca, cozida/assada, sem óleo, com sal", "q": "1,5 colher de sopa cheia (90 g)", "g": 90.0, "u": null}, {"a": "Abóbora cabotian cozida", "q": "7 colheres de sopa cheias (250 g)", "g": 250.0, "u": null}]}, {"a": "Feijão preto cozido", "q": "1 concha média cheia (140 g)", "g": 140.0, "u": null, "subs": [{"a": "Lentilha cozida", "q": "3 colheres de sopa rasas (80 g)", "g": 80.0, "u": null}, {"a": "Grão-de-bico cozido, drenado, sem óleo, com sal", "q": "1,5 colher de servir cheia (70 g)", "g": 70.0, "u": null}, {"a": "Ervilha em grão, cozida, sem óleo, sem sal", "q": "2,5 colheres de servir cheias (95 g)", "g": 95.0, "u": null}]}, {"a": "Peito de frango sem pele grelhado", "q": "120 gramas", "g": 120.0, "u": null, "subs": [{"a": "Carne bovina de primeira (alcatra, contrafilé, coxão mole, filé mignon, lagarto, patinho), cozida/grelhada/assada, sem óleo, com sal", "q": "90 gramas", "g": 90.0, "u": null}, {"a": "Filé mignon suíno grelhado", "q": "100 gramas", "g": 100.0, "u": null}, {"a": "Sobrecoxa de frango sem pele, assada, sem óleo, com sal", "q": "70 gramas", "g": 70.0, "u": null}, {"a": "Tilápia/Pescada grelhada", "q": "1,4 filé médio (140 g)", "g": 140.0, "u": null}, {"a": "Ostra/Marisco cozida, sem óleo, com sal", "q": "150 gramas", "g": 150.0, "u": null}, {"a": "Camarão sem casca, cozido, sem óleo, com sal", "q": "2 porções médias (200 g)", "g": 200.0, "u": null}]}, {"a": "Fruta OU Chocolate OU Doce até 90kcal", "q": "1 unidade média (180 g)", "g": 180.0, "u": [1.0, "Unidade"], "subs": []}], "obs": ["Observações:", "- Nessa refeição os legumes (cenoura, brócolis, couve-flor, abobrinha, berinjela...) presentes são um mínimo necessário, mas pode comer mais. A salada crua (alface, rúcula, agrião, tomate, pepino, repolho...) é à vontade.", "- Vamos combinar que pelo menos 1/4 do prato deve ser preenchido por legumes (exceto batatas) e salada crua.", "- Quando não consumir feijão, aumentar o carboidrato (arroz, macarrão...) em 50%.", "- Coma o chocolate quando sentir mais vontade, ele não precisa ser obrigatoriamente após o almoço, você pode incluir em junto com outra refeição do seu dia OU subsituir pela fruta."]}]}, {"hora": "16:00", "nome": "Lanche da tarde", "opcoes": [{"titulo": "Fruta + Castanhas", "itens": [{"a": "Frutas", "q": "2 porções", "g": null, "u": [2.0, "Porção"], "subs": [{"a": "Abacate", "q": "2× 1,5 colher de sopa cheia (67,5 g)", "g": 135.0, "u": null}, {"a": "Abacaxi", "q": "2× 2 fatias médias (150 g)", "g": 300.0, "u": [4.0, "Fatia"]}, {"a": "Banana", "q": "2× 2 unidades pequenas (60 g)", "g": 120.0, "u": [4.0, "Unidade"]}, {"a": "Goiaba com casca", "q": "2× 1 unidade média (170 g)", "g": 340.0, "u": [2.0, "Unidade"]}, {"a": "Laranja", "q": "2× 1 unidade média (140 g)", "g": 280.0, "u": [2.0, "Unidade"]}, {"a": "Maçã", "q": "2× 1 unidade média (150 g)", "g": 300.0, "u": [2.0, "Unidade"]}, {"a": "Mamão", "q": "2× 0,5 unidade pequena (135 g)", "g": 270.0, "u": [1.0, "Unidade"]}, {"a": "Manga", "q": "2× 0,5 unidade média (100 g)", "g": 200.0, "u": [1.0, "Unidade"]}, {"a": "Melancia", "q": "2× 2 fatias pequenas (200 g)", "g": 400.0, "u": [4.0, "Fatia"]}, {"a": "Melão", "q": "2× 2 fatias grandes (230 g)", "g": 460.0, "u": [4.0, "Fatia"]}, {"a": "Mexerica", "q": "2× 1 unidade média (135 g)", "g": 270.0, "u": [2.0, "Unidade"]}, {"a": "Morango", "q": "2× 12 unidades grandes (240 g)", "g": 480.0, "u": [24.0, "Unidade"]}, {"a": "Pêra", "q": "2× 1 unidade média (130 g)", "g": 260.0, "u": [2.0, "Unidade"]}, {"a": "Salada de frutas", "q": "2× 4 colheres de sopa cheias (152 g)", "g": 304.0, "u": null}, {"a": "Uva", "q": "2× 15 unidades médias (120 g)", "g": 240.0, "u": [30.0, "Unidade"]}], "grupo": true}, {"a": "Amêndoa crua, sem sal", "q": "10 unidades (10 g)", "g": 10.0, "u": [10.0, "Unidade"], "subs": [{"a": "Semente de chia", "q": "1 colher de chá (6 g)", "g": 6.0, "u": null}, {"a": "Castanha de caju crua", "q": "4 unidades (10 g)", "g": 10.0, "u": [4.0, "Unidade"]}, {"a": "Castanha do Brasil", "q": "2 unidades (8 g)", "g": 8.0, "u": [2.0, "Unidade"]}, {"a": "Farelo de aveia", "q": "2 colheres de sopa (20 g)", "g": 20.0, "u": null}]}], "obs": ["Quando não treinar, não tem necessidade de fazer essa refeição"]}]}, {"hora": "19:30", "nome": "Jantar", "opcoes": [{"titulo": "Sanduíche natural OU Wrap", "itens": [{"a": "Salada de folhas e vegetais, sem óleo e sem sal", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Suco de laranja, sem açúcar", "q": "150 mililitros", "g": 150.0, "u": null, "subs": [{"a": "Iogurte (Nestlé) - com açúcar", "q": "1/2 Copo (100 g)", "g": 100.0, "u": null}, {"a": "Iogurte zero açúcar (Pense Zero/Molico/Corpus)", "q": "1 copo (200 ml)", "g": 200.0, "u": null}]}, {"a": "Pão francês", "q": "1 unidade média (50 g)", "g": 50.0, "u": [1.0, "Unidade"], "subs": [{"a": "Wrap (Wickbold)", "q": "2 Unidade (60 g)", "g": 60.0, "u": [2.0, "Unidade"]}, {"a": "Pão de forma integra", "q": "2 fatias médias (50 g)", "g": 50.0, "u": [2.0, "Fatia"]}, {"a": "Goma de tapioca", "q": "3 colheres de sopa cheias (60 g)", "g": 60.0, "u": null}]}, {"a": "Requeijão light", "q": "1 colher de sopa cheia (30 g)", "g": 30.0, "u": null, "subs": [{"a": "Queijo muçarela", "q": "1 fatia média (20 g)", "g": 20.0, "u": [1.0, "Fatia"]}, {"a": "Creme de ricota light", "q": "2 colheres de sopa (40 g)", "g": 40.0, "u": null}, {"a": "Queijo cottage", "q": "2,5 colheres de sopa (60 g)", "g": 60.0, "u": null}, {"a": "Queijo quark Light", "q": "2 Colher de sopa (60 g)", "g": 60.0, "u": null}]}, {"a": "Peito de frango sem pele, cozido", "q": "120 gramas", "g": 120.0, "u": null, "subs": [{"a": "Carne bovina de primeira (alcatra, contrafilé, coxão mole, filé mignon, lagarto, patinho), cozida/grelhada/assada, sem óleo, com sal", "q": "90 gramas", "g": 90.0, "u": null}]}, {"a": "Frutas", "q": "1 porção", "g": null, "u": [1.0, "Porção"], "subs": [{"a": "Abacate", "q": "1,5 colher de sopa cheia (67,5 g)", "g": 67.5, "u": null}, {"a": "Abacaxi", "q": "2 fatias médias (150 g)", "g": 150.0, "u": [2.0, "Fatia"]}, {"a": "Banana", "q": "2 unidades pequenas (60 g)", "g": 60.0, "u": [2.0, "Unidade"]}, {"a": "Goiaba com casca", "q": "1 unidade média (170 g)", "g": 170.0, "u": [1.0, "Unidade"]}, {"a": "Laranja", "q": "1 unidade média (140 g)", "g": 140.0, "u": [1.0, "Unidade"]}, {"a": "Maçã", "q": "1 unidade média (150 g)", "g": 150.0, "u": [1.0, "Unidade"]}, {"a": "Mamão", "q": "0,5 unidade pequena (135 g)", "g": 135.0, "u": [0.5, "Unidade"]}, {"a": "Manga", "q": "0,5 unidade média (100 g)", "g": 100.0, "u": [0.5, "Unidade"]}, {"a": "Melancia", "q": "2 fatias pequenas (200 g)", "g": 200.0, "u": [2.0, "Fatia"]}, {"a": "Melão", "q": "2 fatias grandes (230 g)", "g": 230.0, "u": [2.0, "Fatia"]}, {"a": "Mexerica", "q": "1 unidade média (135 g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Morango", "q": "12 unidades grandes (240 g)", "g": 240.0, "u": [12.0, "Unidade"]}, {"a": "Pêra", "q": "1 unidade média (130 g)", "g": 130.0, "u": [1.0, "Unidade"]}, {"a": "Salada de frutas", "q": "4 colheres de sopa cheias (152 g)", "g": 152.0, "u": null}, {"a": "Uva", "q": "15 unidades médias (120 g)", "g": 120.0, "u": [15.0, "Unidade"]}], "grupo": true}], "obs": []}, {"titulo": "Hambúrguer Saudável", "itens": [{"a": "Salada de folhas e vegetais, sem óleo e sem sal", "q": "À vontade", "g": null, "u": null, "subs": []}, {"a": "Pão de hambúrguer", "q": "60 gramas", "g": 60.0, "u": null, "subs": [{"a": "Pão francês", "q": "1 unidade média (50 g)", "g": 50.0, "u": [1.0, "Unidade"]}, {"a": "Pão sírio integral", "q": "1 unidade média (60 g)", "g": 60.0, "u": [1.0, "Unidade"]}]}, {"a": "Carne bovina de primeira (alcatra, contrafilé, coxão mole, filé mignon, lagarto, patinho), cozida/grelhada/assada, sem óleo, com sal", "q": "100 gramas", "g": 100.0, "u": null, "subs": [{"a": "Peito de frango sem pele grelhado", "q": "140 gramas", "g": 140.0, "u": null}, {"a": "Sobrecoxa de frango sem pele, assada, sem óleo, com sal", "q": "1 porção média (100 g)", "g": 100.0, "u": null}, {"a": "Tilápia/Pescada grelhada", "q": "2 filés médios (200 g)", "g": 200.0, "u": null}, {"a": "Filé mignon suíno grelhado/assado", "q": "1 filé médio (110 g)", "g": 110.0, "u": null}]}, {"a": "Queijo muçarela", "q": "1 fatia média (20 g)", "g": 20.0, "u": [1.0, "Fatia"], "subs": []}, {"a": "Frutas", "q": "1 porção", "g": null, "u": [1.0, "Porção"], "subs": [{"a": "Abacate", "q": "1,5 colher de sopa cheia (67,5 g)", "g": 67.5, "u": null}, {"a": "Abacaxi", "q": "2 fatias médias (150 g)", "g": 150.0, "u": [2.0, "Fatia"]}, {"a": "Banana", "q": "2 unidades pequenas (60 g)", "g": 60.0, "u": [2.0, "Unidade"]}, {"a": "Goiaba com casca", "q": "1 unidade média (170 g)", "g": 170.0, "u": [1.0, "Unidade"]}, {"a": "Laranja", "q": "1 unidade média (140 g)", "g": 140.0, "u": [1.0, "Unidade"]}, {"a": "Maçã", "q": "1 unidade média (150 g)", "g": 150.0, "u": [1.0, "Unidade"]}, {"a": "Mamão", "q": "0,5 unidade pequena (135 g)", "g": 135.0, "u": [0.5, "Unidade"]}, {"a": "Manga", "q": "0,5 unidade média (100 g)", "g": 100.0, "u": [0.5, "Unidade"]}, {"a": "Melancia", "q": "2 fatias pequenas (200 g)", "g": 200.0, "u": [2.0, "Fatia"]}, {"a": "Melão", "q": "2 fatias grandes (230 g)", "g": 230.0, "u": [2.0, "Fatia"]}, {"a": "Mexerica", "q": "1 unidade média (135 g)", "g": 135.0, "u": [1.0, "Unidade"]}, {"a": "Morango", "q": "12 unidades grandes (240 g)", "g": 240.0, "u": [12.0, "Unidade"]}, {"a": "Pêra", "q": "1 unidade média (130 g)", "g": 130.0, "u": [1.0, "Unidade"]}, {"a": "Salada de frutas", "q": "4 colheres de sopa cheias (152 g)", "g": 152.0, "u": null}, {"a": "Uva", "q": "15 unidades médias (120 g)", "g": 120.0, "u": [15.0, "Unidade"]}], "grupo": true}], "obs": ["Obs.: Caso pesar a carne crua, usar 135 g (rende 100 g pronta)."]}]}]}]}</script>
+
+<script>
+/* ⚠️ TABELA PROVISÓRIA: categorias, fator cozido÷cru e preparo. Precisa da revisão da nutricionista.
+   fator = peso pronto ÷ peso cru (ex.: 2,5 → 75 g de arroz cozido = 30 g de arroz cru). */
+const TABELA = {
+  "Arroz branco cozido":{cat:"Grãos, massas e pães",cru:"Arroz branco",fator:2.5,prep:"Cozinhar"},
+  "Arroz integral cozido":{cat:"Grãos, massas e pães",cru:"Arroz integral",fator:2.5,prep:"Cozinhar"},
+  "Macarrão cozido (branco ou integral)":{cat:"Grãos, massas e pães",cru:"Macarrão",fator:2.3,prep:"Cozinhar na hora"},
+  "Feijão carioca cozido":{cat:"Grãos, massas e pães",cru:"Feijão carioca",fator:2.5,prep:"Deixar de molho e cozinhar"},
+  "Lentilha cozida":{cat:"Grãos, massas e pães",cru:"Lentilha",fator:2.5,prep:"Cozinhar"},
+  "Grão de bico cozido":{cat:"Grãos, massas e pães",cru:"Grão de bico",fator:2.2,prep:"Deixar de molho e cozinhar"},
+  "Peito de frango grelhado":{cat:"Carnes, ovos e peixes",cru:"Peito de frango",fator:0.7,prep:"Temperar e grelhar"},
+  "Peito de frango cozido desfiado":{cat:"Carnes, ovos e peixes",cru:"Peito de frango",fator:0.7,prep:"Cozinhar e desfiar"},
+  "Carne magra grelhada (patinho, alcatra)":{cat:"Carnes, ovos e peixes",cru:"Carne magra (patinho, alcatra)",fator:100/135,prep:"Temperar e grelhar"},
+  "Sobrecoxa de frango sem pele assada":{cat:"Carnes, ovos e peixes",cru:"Sobrecoxa de frango sem pele",fator:0.7,prep:"Temperar e assar"},
+  "Carne moída refogada":{cat:"Carnes, ovos e peixes",cru:"Carne moída magra",fator:0.75,prep:"Refogar"},
+  "Tilápia cozida":{cat:"Carnes, ovos e peixes",cru:"Filé de tilápia",fator:0.8,prep:"Cozinhar no dia (peixe)"},
+  "Batata inglesa cozida":{cat:"Frutas, verduras e legumes",cru:"Batata inglesa",fator:1,prep:"Cozinhar"},
+  "Batata doce cozida":{cat:"Frutas, verduras e legumes",cru:"Batata doce",fator:1,prep:"Cozinhar"},
+  "Mandioca cozida":{cat:"Frutas, verduras e legumes",cru:"Mandioca",fator:1,prep:"Cozinhar"},
+  "Legumes cozidos/assados":{cat:"Frutas, verduras e legumes",cru:"Legumes variados",fator:1,prep:"Cozinhar ou assar"},
+  "Legumes cozidos":{cat:"Frutas, verduras e legumes",cru:"Legumes variados",fator:1,prep:"Cozinhar ou assar"},
+  "Atum sólido ao natural":{cat:"Carnes, ovos e peixes"},
+  "Ovo de galinha":{cat:"Carnes, ovos e peixes"},
+  "Leite desnatado":{cat:"Leite e derivados"},"Iogurte natural desnatado":{cat:"Leite e derivados"},
+  "Queijo minas frescal":{cat:"Leite e derivados"},"Queijo muçarela":{cat:"Leite e derivados"},
+  "Requeijão light":{cat:"Leite e derivados"},"Ricota":{cat:"Leite e derivados"},"Queijo tipo cottage":{cat:"Leite e derivados"},
+  "Pão de forma integral":{cat:"Grãos, massas e pães"},"Pão francês":{cat:"Grãos, massas e pães"},
+  "Tapioca":{cat:"Grãos, massas e pães"},"Aveia em flocos":{cat:"Grãos, massas e pães"},"Granola sem açúcar":{cat:"Grãos, massas e pães"},
+};
+/* Nomes que variam de um plano para outro: vale a primeira regra que combinar. Também provisório. */
+const G = "Grãos, massas e pães", C = "Carnes, ovos e peixes", L = "Leite e derivados", F = "Frutas, verduras e legumes", O = "Outros";
+const REGRAS = [
+  [/^arroz branco/i,{cat:G,cru:"Arroz branco",fator:2.5,prep:"Cozinhar"}],
+  [/^arroz integral/i,{cat:G,cru:"Arroz integral",fator:2.5,prep:"Cozinhar"}],
+  [/^macarrão/i,{cat:G,cru:"Macarrão",fator:2.3,prep:"Cozinhar na hora"}],
+  [/^feijão preto/i,{cat:G,cru:"Feijão preto",fator:2.5,prep:"Deixar de molho e cozinhar"}],
+  [/^feijão/i,{cat:G,cru:"Feijão",fator:2.5,prep:"Deixar de molho e cozinhar"}],
+  [/^lentilha/i,{cat:G,cru:"Lentilha",fator:2.5,prep:"Cozinhar"}],
+  [/^grão.de.bico/i,{cat:G,cru:"Grão de bico",fator:2.2,prep:"Deixar de molho e cozinhar"}],
+  [/^ervilha/i,{cat:F,cru:"Ervilha",fator:1,prep:"Cozinhar"}],
+  [/^peito de frango.*grelhado/i,{cat:C,cru:"Peito de frango",fator:0.7,prep:"Temperar e grelhar"}],
+  [/^peito de frango/i,{cat:C,cru:"Peito de frango",fator:0.7,prep:"Cozinhar e desfiar"}],
+  [/^sobrecoxa/i,{cat:C,cru:"Sobrecoxa de frango sem pele",fator:0.7,prep:"Temperar e assar"}],
+  [/^carne (magra )?moída/i,{cat:C,cru:"Carne moída magra",fator:0.75,prep:"Refogar"}],
+  [/^carne/i,{cat:C,cru:"Carne magra (patinho, alcatra)",fator:100/135,prep:"Temperar e grelhar"}],
+  [/^filé mignon suíno/i,{cat:C,cru:"Filé mignon suíno",fator:0.7,prep:"Temperar e grelhar"}],
+  [/^(tilápia|pescada)/i,{cat:C,cru:"Filé de tilápia ou pescada",fator:0.8,prep:"Preparar no dia (peixe)"}],
+  [/^camarão/i,{cat:C,nome:"Camarão sem casca (peso já cozido)"}],[/^ostra/i,{cat:C,nome:"Ostra ou marisco (peso já cozido)"}],
+  [/^ovo/i,{cat:C,nome:"Ovo de galinha"}],[/^atum/i,{cat:C,nome:"Atum sólido ao natural"}],
+  [/^batata inglesa.*assada/i,{cat:F,cru:"Batata inglesa",fator:1,prep:"Assar"}],
+  [/^batata inglesa/i,{cat:F,cru:"Batata inglesa",fator:1,prep:"Cozinhar"}],
+  [/^batata doce/i,{cat:F,cru:"Batata doce",fator:1,prep:"Cozinhar"}],
+  [/^mandioca/i,{cat:F,cru:"Mandioca",fator:1,prep:"Cozinhar"}],
+  [/^abóbora/i,{cat:F,cru:"Abóbora cabotian",fator:1,prep:"Cozinhar"}],
+  [/^(salada de )?legumes/i,{cat:F,cru:"Legumes variados",fator:1,prep:"Cozinhar ou assar"}],
+  [/^salada (crua|de folhas)/i,{cat:F,nome:"Salada crua (folhas e vegetais)"}],
+  [/^leite.*em pó/i,{cat:L,nome:"Leite desnatado em pó"}],[/^leite.*semidesnatado/i,{cat:L,nome:"Leite semidesnatado"}],
+  [/^requeijão.*light/i,{cat:L,nome:"Requeijão light"}],[/^queijo muçarela/i,{cat:L,nome:"Queijo muçarela"}],
+  [/^queijo (tipo )?cottage/i,{cat:L,nome:"Queijo tipo cottage"}],
+  [/^(leite|iogurte|queijo|requeijão|creme de ricota|yopro)/i,{cat:L}],
+  [/^pão francês/i,{cat:G,nome:"Pão francês"}],[/^pão de hambúrguer/i,{cat:G,nome:"Pão de hambúrguer"}],[/^pão de forma integra/i,{cat:G,nome:"Pão de forma integral"}],
+  [/^(pão|wrap|goma de tapioca|farelo de aveia)/i,{cat:G}],
+  [/whey protein concentrado/i,{cat:O,nome:"Whey protein concentrado"}],
+  [/^castanha do brasil/i,{cat:O,nome:"Castanha do Brasil (castanha do Pará)"}],[/^castanha de caju/i,{cat:O,nome:"Castanha de caju"}],[/^amêndoa/i,{cat:O,nome:"Amêndoa"}],
+  [/^(suco|doce|chocolate|semente|fruta ou)/i,{cat:O}],
+  [/^banana/i,{cat:F,nome:"Banana"}],[/^p[eê]ra/i,{cat:F,nome:"Pera"}],[/^mamão/i,{cat:F,nome:"Mamão"}],[/^manga/i,{cat:F,nome:"Manga"}],
+  [/^uva/i,{cat:F,nome:"Uva"}],[/^goiaba/i,{cat:F,nome:"Goiaba"}],[/^laranja/i,{cat:F,nome:"Laranja"}],[/^(tangerina|mexerica)/i,{cat:F,nome:"Tangerina (mexerica)"}],
+  [/^cenoura crua/i,{cat:F,nome:"Cenoura"}],[/^frutas$/i,{cat:F,nome:"Frutas à sua escolha"}],
+  [/^(pêssego|ameixa|abacate|morango|melancia)/i,{cat:F}],
+];
+const HORTI = /banana|maçã|melão|pera|mamão|uva|manga|laranja|tangerina|kiwi|abacaxi|tomate|alface|cenoura|espinafre|salada|cebola/i;
+const CATS = ["Frutas, verduras e legumes","Carnes, ovos e peixes","Leite e derivados","Grãos, massas e pães","Outros"];
+const DIAS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const LOTES = [{nome:"Domingo",dias:[0,1,2],txt:"para segunda a quarta"},{nome:"Quarta à noite",dias:[3,4,5,6],txt:"para quinta a domingo"}];
+
+/* O JSON pode ter um plano só, ou "pessoas": [plano1, plano2] para um casal.
+   Cada pessoa escolhe as próprias opções; compras e preparo saem somados. */
+const DADOS = JSON.parse(document.getElementById("plano").textContent);
+const PLANOS = DADOS.pessoas || [DADOS];
+const CASAL = PLANOS.length > 1;
+const rotulo = p => PLANOS[p].rotulo || `Pessoa ${p + 1}`;
+const KEY = "painel-paciente:" + (DADOS.id || "plano");
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR");
+/* preparo em múltiplos de 50 g (cru arredondado para cima, mínimo 50 g) */
+const de50 = (g, cima) => Math.max(50, (cima ? Math.ceil : Math.round)(g / 50) * 50);
+
+let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { st = {}; }
+st.p = PLANOS.map((_, i) => (st.p && st.p[i]) || (i === 0 && st.opt ? {opt: st.opt, likes: st.likes} : {}));
+st.p.forEach(x => { x.opt ||= {}; x.likes ||= {}; });
+delete st.opt; delete st.likes;
+st.ok ||= {}; st.dia ??= 0; st.pessoa = Math.min(st.pessoa ?? 0, PLANOS.length - 1);
+st.periodo ??= DADOS.compras === "quinzenal" ? 14 : 7;
+const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const info = a => TABELA[a] || (REGRAS.find(([re]) => re.test(a)) || [])[1] || {cat: HORTI.test(a) ? CATS[0] : "Outros"};
+const P = () => PLANOS[st.pessoa], S = () => st.p[st.pessoa];
+
+/* opções marcadas de uma refeição (padrão: todas) */
+const escolhidas = (r, p = st.pessoa) => { const s = st.p[p].opt[r]; const n = PLANOS[p].refeicoes[r].opcoes.length;
+  return (s && s.length) ? s.filter(i => i < n) : [...Array(n).keys()]; };
+
+/* ---------- monta a semana de uma pessoa ---------- */
+function semana(n = 7, p = st.pessoa) {
+  const cont = {};
+  return [...Array(n).keys()].map(d => PLANOS[p].refeicoes.map((ref, r) => {
+    const ch = escolhidas(r, p), o = ref.opcoes[ch[d % ch.length]];
+    const itens = o.itens.map(it => {
+      const gosta = st.p[p].likes[it.a] || [];
+      const marcadas = it.subs.filter(s => gosta.includes(s.a));
+      /* grupo (ex.: "Frutas"): marcou alguma, usa só as marcadas */
+      const vars = it.grupo && marcadas.length ? marcadas : [it, ...marcadas];
+      const k = cont[it.a] = (cont[it.a] ?? -1) + 1;
+      return vars[k % vars.length];
+    });
+    return {ref, o, itens};
+  }));
+}
+
+/* ---------- troca de pessoa (só no plano de casal) ---------- */
+function telaPessoas() {
+  $("#pessoas").innerHTML = PLANOS.map((_, p) => `<button class="${p === st.pessoa ? "on" : ""}" data-p="${p}">${esc(rotulo(p))}</button>`).join("");
+}
+$("#pessoas").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  st.pessoa = +b.dataset.p; salvar(); telaPessoas(); telas[$("nav button.on").dataset.t](); });
+/* painel com nome: vai direto para o paciente, nunca para link aberto */
+if (DADOS.particular) $("#aviso").innerHTML = `🔒 Este painel é <b>só de vocês</b>. Não publique nem encaminhe o arquivo. As escolhas ficam salvas <b>só neste aparelho</b>.`;
+if (CASAL) $("#sub").textContent = "Plano do casal: cada um escolhe o seu; compras e preparo saem juntos.";
+
+/* ---------- enviar texto: compartilhar, copiar ou, se nada funcionar, mostrar para copiar à mão ---------- */
+async function enviarTexto(txt, msg) {
+  $("#copiar").hidden = true;
+  if (navigator.share) { try { return await navigator.share({text: txt}); } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(txt); alert(msg); }
+  catch { $("#copiar").hidden = false; $("#copiarTexto").value = txt; $("#copiarTexto").select(); $("#copiar").scrollIntoView({block: "center"}); }
+}
+
+/* ---------- dois celulares: as escolhas de uma pessoa viram um código (só posições, sem nome de alimento) ---------- */
+function listaTrocas(p) {
+  const t = {};
+  PLANOS[p].refeicoes.forEach(ref => ref.opcoes.forEach(o => o.itens.forEach(it => it.subs.forEach(s => {
+    const l = t[it.a] ||= []; if (!l.includes(s.a)) l.push(s.a); }))));
+  return Object.entries(t);
+}
+function gerarCodigo(p) {
+  const o = PLANOS[p].refeicoes.map((_, r) => escolhidas(r, p));
+  const l = listaTrocas(p).map(([a, subs]) => subs.map((s, i) => (st.p[p].likes[a] || []).includes(s) ? i : -1).filter(i => i >= 0));
+  return "PAINEL:" + btoa(JSON.stringify([encodeURIComponent(DADOS.id || ""), p, o, l])).replace(/=+$/, "") + ":FIM";
+}
+function aplicarCodigo(txt) {
+  const m = txt.replace(/\s+/g, "").match(/PAINEL:([A-Za-z0-9+\/]+):FIM/);
+  if (!m) return "Não achei as escolhas nesse texto. Copie a mensagem inteira e cole de novo.";
+  try {
+    const [id, p, o, l] = JSON.parse(atob(m[1]));
+    if (id !== encodeURIComponent(DADOS.id || "")) return "Essas escolhas são de outro painel.";
+    const refs = PLANOS[p].refeicoes, trocas = listaTrocas(p);
+    const cabe = (xs, n) => Array.isArray(xs) && xs.every(i => Number.isInteger(i) && i >= 0 && i < n);
+    if (o.length !== refs.length || l.length !== trocas.length || !o.every((xs, r) => xs.length && cabe(xs, refs[r].opcoes.length))
+      || !l.every((xs, i) => cabe(xs, trocas[i][1].length))) throw 0;
+    st.p[p] = {opt: Object.fromEntries(o.map((xs, r) => [r, xs])), likes: Object.fromEntries(trocas.map(([a, subs], i) => [a, l[i].map(j => subs[j])]))};
+    st.pessoa = p; salvar(); telaPessoas(); telaEscolher();
+    $("#codigo").value = ""; $("#receber").hidden = true;
+    return `✅ Pronto! As escolhas de ${rotulo(p)} entraram neste celular. Compras e preparo já estão atualizados.`;
+  } catch { return "Esse código veio incompleto. Peça para enviar de novo."; }
+}
+$("#doisCelulares").hidden = !CASAL;
+$("#enviarEscolhas").onclick = () => enviarTexto(`Minhas escolhas no painel (${rotulo(st.pessoa)}).\nCopie esta mensagem inteira e cole em "Receber escolhas":\n\n${gerarCodigo(st.pessoa)}`,
+  "Escolhas copiadas. Agora é só colar na conversa.");
+$("#abrirReceber").onclick = () => { $("#receber").hidden = !$("#receber").hidden; $("#recado").textContent = ""; };
+$("#aplicarCodigo").onclick = () => { $("#recado").textContent = aplicarCodigo($("#codigo").value); };
+
+/* ---------- aba Escolher ---------- */
+function telaEscolher() {
+  $("#enviarEscolhas").textContent = `Enviar escolhas de ${rotulo(st.pessoa)}`;
+  $("#escolherOpcoes").innerHTML = P().refeicoes.map((ref, r) => {
+    const ch = escolhidas(r);
+    return `<div class="card"><div class="when">${esc(ref.hora)}</div><h3>${esc(ref.nome)}</h3>` +
+      ref.opcoes.map((o, i) => `<label class="opt ${ch.includes(i) ? "on" : ""}" data-r="${r}" data-i="${i}">
+        <b>${esc(o.titulo)}</b><ul>${o.itens.map(it => `<li>${esc(it.a)}</li>`).join("")}</ul></label>`).join("") + `</div>`;
+  }).join("");
+  const trocas = {};
+  P().refeicoes.forEach(ref => ref.opcoes.forEach(o => o.itens.forEach(it => {
+    if (it.subs.length) { trocas[it.a] ||= new Set(); it.subs.forEach(s => trocas[it.a].add(s.a)); } })));
+  $("#escolherTrocas").innerHTML = Object.entries(trocas).map(([a, set]) => {
+    const gosta = S().likes[a] || [];
+    return `<div class="card"><h3>${esc(a)}</h3><div class="chips"><span class="chip on fixo">${esc(a)}</span>` +
+      [...set].map(s => `<button class="chip ${gosta.includes(s) ? "on" : ""}" data-a="${esc(a)}" data-s="${esc(s)}">${esc(s)}</button>`).join("") +
+      `</div></div>`;
+  }).join("");
+}
+$("#escolherOpcoes").addEventListener("click", e => {
+  const l = e.target.closest(".opt"); if (!l) return; e.preventDefault();
+  const r = +l.dataset.r, i = +l.dataset.i, n = P().refeicoes[r].opcoes.length;
+  if (n < 2) return;
+  let ch = escolhidas(r);
+  ch = ch.includes(i) ? ch.filter(x => x !== i) : [...ch, i].sort((a, b) => a - b);
+  if (!ch.length) return alert("Deixe pelo menos uma opção marcada nesta refeição.");
+  S().opt[r] = ch; salvar(); telaEscolher();
+});
+$("#escolherTrocas").addEventListener("click", e => {
+  const b = e.target.closest("button.chip"); if (!b) return;
+  const a = b.dataset.a, s = b.dataset.s, g = S().likes[a] ||= [];
+  S().likes[a] = g.includes(s) ? g.filter(x => x !== s) : [...g, s];
+  salvar(); b.classList.toggle("on");
+});
+
+/* ---------- aba Semana ---------- */
+function telaSemana() {
+  const sem = semana(), d = st.dia;
+  $("#days").innerHTML = DIAS.map((n, i) => `<button class="${i === d ? "on" : ""}" data-d="${i}">${n}</button>`).join("");
+  $("#dia").innerHTML = sem[d].map(({ref, o, itens}) => `<div class="meal">
+    <div class="when">${esc(ref.hora)} · ${esc(ref.nome)}</div>
+    ${ref.opcoes.length > 1 ? `<b>${esc(o.titulo)}</b>` : ""}
+    <ul>${itens.map(it => `<li>${esc(it.a)} <span class="q">· ${esc(it.q)}</span></li>`).join("")}</ul>
+    ${o.obs.length ? `<details><summary>Observações</summary>${o.obs.map(x => `<div>${esc(x)}</div>`).join("")}</details>` : ""}
+  </div>`).join("");
+}
+$("#days").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  st.dia = +b.dataset.d; salvar(); telaSemana(); });
+
+/* ---------- aba Compras (soma todas as pessoas) ---------- */
+function somar(dias, porPreparo) {
+  const tot = {};
+  PLANOS.forEach((_, p) => { const sem = semana(Math.max(...dias) + 1, p);
+    dias.forEach(d => sem[d].forEach(({itens}) => itens.forEach(it => {
+      const t = info(it.a), nome = t.cru || t.nome || it.a,
+        x = tot[porPreparo ? nome + "|" + t.prep : nome] ||= {nome, cat: t.cat, g: 0, ml: 0, un: {}, livre: false, pronto: 0, prontoP: {}, prep: t.prep, de: it.a};
+      if (it.g == null) { if (it.u) x.un[it.u[1]] = (x.un[it.u[1]] || 0) + it.u[0]; else x.livre = true; return; }
+      if (/ml\)|mililitro/i.test(it.q)) x.ml += it.g;
+      else { x.g += it.g / (t.fator || 1); x.pronto += it.g; x.prontoP[p] = (x.prontoP[p] || 0) + it.g; }
+      if (!it.u) x.semUn = true;
+      if (it.u && !t.cru) x.un[it.u[1]] = (x.un[it.u[1]] || 0) + it.u[0];
+    })));
+  });
+  return Object.values(tot);
+}
+function textoQtd(x) {
+  const p = [];
+  if (x.g) p.push(x.g >= 1000 ? fmt(x.g / 1000) + " kg" : Math.round(x.g) + " g");
+  if (x.ml) p.push(x.ml >= 1000 ? fmt(x.ml / 1000) + " L" : Math.round(x.ml) + " ml");
+  const u = Object.entries(x.un).map(([k, n]) => `${fmt(n)} ${n > 1 ? (k === "Porção" ? "porções" : k.toLowerCase() + "s") : k.toLowerCase()}`);
+  if (u.length && !x.semUn) p.push(u.join(", ")); /* parte veio só em gramas: a contagem ficaria incompleta */
+  return p.join(" · ") || (x.livre ? `à vontade (o suficiente para ${st.periodo === 14 ? "15 dias" : "a semana"})` : "");
+}
+const diasCompra = () => [...Array(st.periodo).keys()];
+function telaCompras() {
+  const q = st.periodo === 14;
+  document.querySelectorAll("#periodo button").forEach(b => b.classList.toggle("on", +b.dataset.p === st.periodo));
+  $("#comprasTit").textContent = q ? "Lista de compras da quinzena" : "Lista de compras da semana";
+  $("#comprasNota").textContent = `Quantidades somadas dos ${st.periodo} dias${CASAL ? ", para as duas pessoas" : ""}, já em peso de compra (cru). Marque o que já pegou.` +
+    (q ? " Frutas, verduras e carnes frescas estragam antes: compre metade agora e metade na segunda semana, ou congele." : "");
+  const lista = somar(diasCompra());
+  $("#compras").innerHTML = CATS.map(c => {
+    const xs = lista.filter(x => x.cat === c).sort((a, b) => a.nome.localeCompare(b.nome));
+    return xs.length ? `<h2>${c}</h2><div class="card">` + xs.map(x => `<label class="buy ${st.ok[x.nome] ? "ok" : ""}">
+      <input type="checkbox" data-n="${esc(x.nome)}" ${st.ok[x.nome] ? "checked" : ""}>
+      <span>${esc(x.nome)}<small>${esc(textoQtd(x))}</small></span></label>`).join("") + `</div>` : "";
+  }).join("");
+}
+$("#compras").addEventListener("change", e => { const n = e.target.dataset.n; if (!n) return;
+  st.ok[n] = e.target.checked; salvar(); e.target.closest(".buy").classList.toggle("ok", e.target.checked); });
+$("#periodo").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  st.periodo = +b.dataset.p; salvar(); telaCompras(); });
+$("#limpar").onclick = () => { st.ok = {}; salvar(); telaCompras(); };
+$("#compartilhar").onclick = async () => {
+  const lista = somar(diasCompra());
+  const txt = (st.periodo === 14 ? "🛒 Lista da quinzena\n" : "🛒 Lista da semana\n") + CATS.map(c => {
+    const xs = lista.filter(x => x.cat === c); return xs.length ? `\n${c}\n` + xs.map(x => `• ${x.nome}: ${textoQtd(x)}`).join("\n") : "";
+  }).join("\n");
+  enviarTexto(txt, "Lista copiada. Agora é só colar na conversa.");
+};
+
+/* ---------- aba Preparo (soma todas as pessoas, em múltiplos de 50 g) ---------- */
+function telaPreparo() {
+  const lotes = LOTES.map(l => {
+    const xs = somar(l.dias, true).filter(x => x.prep).sort((a, b) => a.cat.localeCompare(b.cat));
+    return `<div class="card"><div class="when">${l.nome}</div><h3>Preparo ${l.txt}</h3>` +
+      (xs.length ? `<ol class="steps">${xs.map(x => { const cru = de50(x.g, true);
+        const div = CASAL ? " · " + PLANOS.map((_, p) => `${esc(rotulo(p))}: ${x.prontoP[p] ? de50(x.prontoP[p]) + " g" : "nada"}`).join(" · ") : "";
+        return `<li><b>${esc(x.prep)}</b>: ${cru} g de ${esc(x.nome.toLowerCase())}
+        <span class="note">(rende cerca de ${de50(cru * x.pronto / x.g)} g pronto${div})</span></li>`; }).join("")}</ol>
+        <p class="note">Divida em potes por refeição${CASAL ? " e por pessoa" : ""}, feche bem e guarde na geladeira.</p>` : `<p class="note">Nada para preparar antes.</p>`) + `</div>`;
+  });
+  const receitas = new Map();
+  PLANOS.forEach((_, p) => semana(7, p).forEach(dia => dia.forEach(({o}) => { if (o.obs.some(x => /receita/i.test(x))) receitas.set(o.titulo, o.obs); })));
+  $("#preparo").innerHTML = lotes.join("") + (receitas.size ? `<h2>Receitas da semana</h2>` +
+    [...receitas].map(([t, obs]) => `<div class="card"><h3>${esc(t)}</h3>${obs.map(x => `<div>${esc(x)}</div>`).join("")}</div>`).join("") : "");
+}
+
+/* ---------- fundo claro ou escuro (escolha salva no celular) ---------- */
+function aplicarTema(t) {
+  if (t === "escuro") document.documentElement.dataset.tema = "escuro"; else delete document.documentElement.dataset.tema;
+  $("#tema").textContent = t === "escuro" ? "☀️" : "🌙";
+  document.querySelector('meta[name="theme-color"]').content = t === "escuro" ? "#0b7f6f" : "#0ba18c";
+}
+$("#tema").onclick = () => { const t = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro";
+  try { localStorage.setItem("painel-paciente:tema", t); } catch {} aplicarTema(t); };
+aplicarTema(document.documentElement.dataset.tema || "claro");
+
+/* ---------- abas ---------- */
+const telas = {escolher: telaEscolher, semana: telaSemana, compras: telaCompras, preparo: telaPreparo};
+const mostrarPessoas = t => { $("#pessoas").hidden = !CASAL || !["escolher", "semana"].includes(t); };
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("nav button, section").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $("#t-" + b.dataset.t).classList.add("on"); $("#copiar").hidden = true; mostrarPessoas(b.dataset.t); telas[b.dataset.t](); scrollTo(0, 0); });
+telaPessoas(); mostrarPessoas("escolher"); telaEscolher();
+</script>
+</body>
+</html>
