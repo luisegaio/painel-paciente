@@ -173,7 +173,7 @@ const TABELA = {
   "Carne magra grelhada (patinho, alcatra)":{cat:"Carnes, ovos e peixes",cru:"Carne magra (patinho, alcatra)",fator:100/135,prep:"Temperar e grelhar"},
   "Sobrecoxa de frango sem pele assada":{cat:"Carnes, ovos e peixes",cru:"Sobrecoxa de frango sem pele",fator:0.7,prep:"Temperar e assar"},
   "Carne moída refogada":{cat:"Carnes, ovos e peixes",cru:"Carne moída magra",fator:0.75,prep:"Refogar"},
-  "Tilápia cozida":{cat:"Carnes, ovos e peixes",cru:"Filé de tilápia",fator:0.8,prep:"Cozinhar no dia (peixe)"},
+  "Tilápia cozida":{cat:"Carnes, ovos e peixes",cru:"Filé de tilápia ou pescada",fator:0.8,prep:"Preparar no dia (peixe)"},
   "Batata inglesa cozida":{cat:"Frutas, verduras e legumes",cru:"Batata inglesa",fator:1,prep:"Cozinhar"},
   "Batata doce cozida":{cat:"Frutas, verduras e legumes",cru:"Batata doce",fator:1,prep:"Cozinhar"},
   "Mandioca cozida":{cat:"Frutas, verduras e legumes",cru:"Mandioca",fator:1,prep:"Cozinhar"},
@@ -279,6 +279,10 @@ st.periodo ??= DADOS.compras === "quinzenal" ? 14 : 7;
 const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 const info = a => TABELA[a] || (REGRAS.find(([re]) => re.test(a)) || [])[1] || {cat: HORTI.test(a) ? CATS[0] : "Outros"};
 const P = () => PLANOS[st.pessoa], S = () => st.p[st.pessoa];
+/* carnes (boi, frango, porco, peixe, frutos do mar) ficam juntas num só cartão de trocas; ovo fica de fora */
+const CARNES = "Carnes";
+const ehCarne = a => info(a).cat === C && !/^ovo/i.test(a);
+const nomeCarne = a => { const i = info(a); return i.cru || i.nome || a; };
 
 /* opções marcadas de uma refeição (padrão: todas) */
 const escolhidas = (r, p = st.pessoa) => { const s = st.p[p].opt[r]; const n = PLANOS[p].refeicoes[r].opcoes.length;
@@ -290,6 +294,14 @@ function semana(n = 7, p = st.pessoa) {
   return [...Array(n).keys()].map(d => PLANOS[p].refeicoes.map((ref, r) => {
     const ch = escolhidas(r, p), o = ref.opcoes[ch[d % ch.length]];
     const itens = o.itens.map(it => {
+      if (ehCarne(it.a)) {
+        /* carnes: marcou alguma, entram só as marcadas que o plano permite nesta refeição */
+        const gc = st.p[p].likes[CARNES] || [];
+        const ok = [it, ...it.subs].filter(x => gc.includes(nomeCarne(x.a)));
+        const vc = ok.length ? ok : [it];
+        const kc = cont[it.a] = (cont[it.a] ?? -1) + 1;
+        return vc[kc % vc.length];
+      }
       const gosta = st.p[p].likes[it.a] || [];
       const marcadas = it.subs.filter(s => gosta.includes(s.a));
       /* grupo (ex.: "Frutas"): marcou alguma, usa só as marcadas */
@@ -322,8 +334,11 @@ async function enviarTexto(txt, msg) {
 /* ---------- dois celulares: as escolhas de uma pessoa viram um código (só posições, sem nome de alimento) ---------- */
 function listaTrocas(p) {
   const t = {};
-  PLANOS[p].refeicoes.forEach(ref => ref.opcoes.forEach(o => o.itens.forEach(it => it.subs.forEach(s => {
-    const l = t[it.a] ||= []; if (!l.includes(s.a)) l.push(s.a); }))));
+  PLANOS[p].refeicoes.forEach(ref => ref.opcoes.forEach(o => o.itens.forEach(it => {
+    if (!it.subs.length) return;
+    if (ehCarne(it.a)) { const l = t[CARNES] ||= [];
+      [it, ...it.subs].forEach(x => { const n = nomeCarne(x.a); if (!l.includes(n)) l.push(n); }); return; }
+    it.subs.forEach(s => { const l = t[it.a] ||= []; if (!l.includes(s.a)) l.push(s.a); }); })));
   return Object.entries(t);
 }
 function gerarCodigo(p) {
@@ -362,13 +377,13 @@ function telaEscolher() {
       ref.opcoes.map((o, i) => `<label class="opt ${ch.includes(i) ? "on" : ""}" data-r="${r}" data-i="${i}">
         <b>${esc(o.titulo)}</b><ul>${o.itens.map(it => `<li>${esc(it.a)}</li>`).join("")}</ul></label>`).join("") + `</div>`;
   }).join("");
-  const trocas = {};
-  P().refeicoes.forEach(ref => ref.opcoes.forEach(o => o.itens.forEach(it => {
-    if (it.subs.length) { trocas[it.a] ||= new Set(); it.subs.forEach(s => trocas[it.a].add(s.a)); } })));
-  $("#escolherTrocas").innerHTML = Object.entries(trocas).map(([a, set]) => {
+  $("#escolherTrocas").innerHTML = listaTrocas(st.pessoa).map(([a, set]) => {
     const gosta = S().likes[a] || [];
-    return `<div class="card"><h3>${esc(a)}</h3><div class="chips"><span class="chip on fixo">${esc(a)}</span>` +
-      [...set].map(s => `<button class="chip ${gosta.includes(s) ? "on" : ""}" data-a="${esc(a)}" data-s="${esc(s)}">${esc(s)}</button>`).join("") +
+    const topo = a === CARNES
+      ? `<h3>Carnes</h3><p class="note" style="margin-top:0">Marque as carnes que você quer na semana. Sem marcar nenhuma, fica a carne do plano.</p><div class="chips">`
+      : `<h3>${esc(a)}</h3><div class="chips"><span class="chip on fixo">${esc(a)}</span>`;
+    return `<div class="card">${topo}` +
+      set.map(s => `<button class="chip ${gosta.includes(s) ? "on" : ""}" data-a="${esc(a)}" data-s="${esc(s)}">${esc(s)}</button>`).join("") +
       `</div></div>`;
   }).join("");
 }
